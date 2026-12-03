@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical, interactive hardware launch checklist: 94 checks from requirements to production release. Free, local, no account.">
+  <meta name="theme-color" content="#143d2b">
+  <title>Hardware Launch Checklist — ship the board, not the surprises</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="rail" id="rail" aria-label="Checklist navigation">
+    <div class="rail-top">
+      <a class="rail-brand" href="#overview" aria-label="Hardware Launch Checklist home">
+        <span class="brand-stamp" aria-hidden="true">
+          <span>HW</span>
+        </span>
+        <span class="brand-copy">
+          <b>LAUNCH</b>
+          <small>HARDWARE FIELD MANUAL</small>
+        </span>
+      </a>
+
+      <div class="project-block">
+        <label for="projectInput">PROJECT</label>
+        <input id="projectInput" type="text" maxlength="62" autocomplete="off" spellcheck="false">
+        <div class="project-lower">
+          <label for="revisionInput">REV</label>
+          <input id="revisionInput" type="text" maxlength="14" autocomplete="off" spellcheck="false">
+          <span id="saveStatus">LOCAL ONLY</span>
+        </div>
+      </div>
+
+      <nav class="phase-nav" aria-label="Phases">
+        <button class="nav-item nav-overview active" type="button" data-view="overview">
+          <span class="nav-num">00</span>
+          <span class="nav-name">Overview</span>
+          <span class="nav-count" id="overviewNavCount">0/94</span>
+        </button>
+        <p class="nav-label">PHASE GATES</p>
+        <div id="phaseNav"></div>
+      </nav>
+    </div>
+
+    <div class="rail-bottom">
+      <div class="rail-progress">
+        <div class="rail-progress-head">
+          <span>READINESS</span>
+          <b id="railScore">0%</b>
+        </div>
+        <div class="rail-bar"><span id="railBar"></span></div>
+        <small id="railSummary">0 of 94 checks complete</small>
+      </div>
+      <div class="rail-actions">
+        <button class="rail-button" id="exportRailButton" type="button">Export report</button>
+        <button class="rail-button" id="jsonRailButton" type="button">JSON</button>
+        <button class="rail-button rail-danger" id="resetButton" type="button">Reset</button>
+      </div>
+      <p class="rail-fine">MIT · NO ACCOUNT · RUNS LOCALLY</p>
+    </div>
+  </aside>
+
+  <button class="nav-backdrop" id="navBackdrop" type="button" aria-label="Close navigation" hidden></button>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb" id="breadcrumb">OVERVIEW</div>
+      </div>
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search 94 checks…" autocomplete="off" aria-label="Search checks">
+        <kbd>/</kbd>
+      </label>
+      <div class="topbar-actions">
+        <button class="top-button" id="importButton" type="button">Import</button>
+        <button class="top-button top-primary" id="exportButton" type="button">Export .md</button>
+        <button class="top-button" id="printButton" type="button">Print</button>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+      <section class="view overview-view" id="overviewView">
+        <div class="overview-hero">
+          <div class="hero-copy">
+            <p class="eyebrow">RELEASE GATE / <span id="heroProject">PROJECT NIGHTHAWK</span></p>
+            <h1>Ship the board.<br><em>Not the surprises.</em></h1>
+            <p class="hero-lede">
+              A practical checklist for hardware teams moving from concept to production.
+              <strong><span id="checkTotalLabel">94</span> checks, <span id="phaseTotalLabel">10</span> phase gates,</strong> each tied to an artifact you can review.
+            </p>
+            <div class="hero-actions">
+              <button class="cta cta-primary" id="reviewCriticalButton" type="button">Review open criticals</button>
+              <button class="cta" id="overviewExportButton" type="button">Export report</button>
+            </div>
+            <p class="hero-footnote">Evidence over vibes. The checklist saves progress in this browser.</p>
+          </div>
+
+          <div class="score-card">
+            <div class="score-ring" id="scoreRing" style="--score:0">
+              <div class="score-ring-inner">
+                <b id="scoreValue">0</b>
+                <span>READINESS</span>
+              </div>
+            </div>
+            <div class="score-verdict" id="scoreVerdict">NOT READY</div>
+            <div class="score-detail">
+              <div><b id="scoreDone">0</b><span>done</span></div>
+              <div><b id="scoreOpen">94</b><span>open</span></div>
+              <div><b id="scoreNa">0</b><span>N/A</span></div>
+            </div>
+            <p class="score-note">Weighted by severity. Critical checks carry 3× the weight of minor checks.</p>
+          </div>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat"><span>OPEN CRITICAL</span><b class="danger" id="criticalStat">0</b><small>release blockers</small></div>
+          <div class="stat"><span>PHASES CLEAR</span><b id="phasesClearStat">0 / 10</b><small>no open criticals</small></div>
+          <div class="stat"><span>OPEN ITEMS</span><b id="openStat">94</b><small>across the manual</small></div>
+          <div class="stat"><span>LAST UPDATE</span><b class="small-value" id="updatedStat">—</b><small>autosaved locally</small></div>
+        </div>
+
+        <div class="overview-grid">
+          <section class="phase-board">
+            <div class="section-title">
+              <div>
+                <p class="section-kicker">THE GATES</p>
+                <h2>Ten chances to catch it early.</h2>
+              </div>
+              <span class="section-note">Click a phase to review</span>
+            </div>
+            <div class="phase-cards" id="phaseCards"></div>
+          </section>
+
+          <aside class="critical-panel">
+            <div class="section-title">
+              <div>
+                <p class="section-kicker">STOP SIGNS</p>
+                <h2>Open critical gaps.</h2>
+              </div>
+              <span class="critical-count" id="criticalCount">0</span>
+            </div>
+            <div id="criticalList" class="critical-list"></div>
+            <div class="panel-rule"></div>
+            <p class="panel-note">
+              A zero score is not a failure. It is a starting point for the next design review.
+            </p>
+          </aside>
+        </div>
+
+        <section class="howto">
+          <div class="section-title">
+            <div>
+              <p class="section-kicker">HOW TO USE IT</p>
+              <h2>A review gate, not a compliance certificate.</h2>
+            </div>
+          </div>
+          <div class="howto-grid">
+            <article>
+              <span>01</span>
+              <h3>Review by phase</h3>
+              <p>Open the gate before the next irreversible step. Fix the cheap things while they are still cheap.</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h3>Attach evidence</h3>
+              <p>Every check names an artifact. A checked box without a link, measurement, or sign-off is a hope.</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3>Export the receipt</h3>
+              <p>Markdown for PRs and release notes. Print for the design review. JSON if you want to automate it later.</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <span>HW LAUNCH CHECKLIST / 0.1</span>
+          <span>Not a substitute for standards, test labs, or engineering judgment.</span>
+        </footer>
+      </section>
+
+      <section class="view phase-view" id="phaseView" hidden>
+        <div class="phase-hero">
+          <div>
+            <p class="eyebrow" id="phaseEyebrow">PHASE 01 / 10</p>
+            <h1 id="phaseTitle">Requirements & architecture</h1>
+            <p class="phase-description" id="phaseDescription"></p>
+          </div>
+          <div class="phase-score-card">
+            <span>PHASE READINESS</span>
+            <b id="phaseScore">0%</b>
+            <div class="phase-bar"><i id="phaseBar"></i></div>
+            <small id="phaseSummary">0 of 9 complete</small>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group" id="statusFilters" aria-label="Filter by status">
+            <button class="filter active" type="button" data-status="all">All</button>
+            <button class="filter" type="button" data-status="open">Open</button>
+            <button class="filter" type="button" data-status="done">Done</button>
+            <button class="filter" type="button" data-status="na">N/A</button>
+          </div>
+          <div class="filter-divider"></div>
+          <div class="filter-group" id="severityFilters" aria-label="Filter by severity">
+            <button class="filter active" type="button" data-severity="all">Any severity</button>
+            <button class="filter filter-critical" type="button" data-severity="critical">Critical</button>
+            <button class="filter filter-major" type="button" data-severity="major">Major</button>
+            <button class="filter filter-minor" type="button" data-severity="minor">Minor</button>
+          </div>
+          <button class="clear-filter" id="clearFilters" type="button">Clear</button>
+        </div>
+
+        <div class="checks-list" id="checksList"></div>
+      </section>
+
+      <section class="view search-view" id="searchView" hidden>
+        <div class="phase-hero search-hero">
+          <div>
+            <p class="eyebrow">SEARCH / ALL PHASES</p>
+            <h1 id="searchTitle">Search results</h1>
+            <p class="phase-description" id="searchDescription">Type a technical term, phase, or artifact.</p>
+          </div>
+          <button class="cta" id="clearSearchButton" type="button">Clear search</button>
+        </div>
+        <div class="checks-list" id="searchResults"></div>
+      </section>
+    </div>
+  </main>
+
+  <section class="print-only" id="printRoot" aria-hidden="true"></section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+
+  <noscript>
+    <div class="noscript">This checklist needs JavaScript to save progress. The Markdown report is available from the source data.</div>
+  </noscript>
+
+  <script src="data/checks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

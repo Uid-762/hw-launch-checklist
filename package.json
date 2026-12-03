@@ -1,0 +1,12 @@
+{
+  "name": "hw-launch-checklist",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An interactive hardware launch checklist from requirements to production.",
+  "scripts": {
+    "test": "node --test tests",
+    "serve": "python -m http.server 8080"
+  },
+  "license": "MIT"
+}
+
